@@ -1,0 +1,34 @@
+services:
+  hms-backend:
+    build: .
+    container_name: hms-backend
+    ports:
+      - "8090:8080"   # Backend accessible at localhost:8090
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://hms-db:3306/hms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - hms-db
+    networks:
+      - hms-network
+
+  hms-db:
+    image: mysql:8
+    container_name: hms-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hms
+    ports:
+      - "3310:3306"   # MySQL mapped to 3310 (to avoid port conflicts)
+    volumes:
+      - hmsdb_data:/var/lib/mysql
+    networks:
+      - hms-network
+
+networks:
+  hms-network:
+
+volumes:
+  hmsdb_data:
